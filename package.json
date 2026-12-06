@@ -35,7 +35,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "knip": "6.51.1",
+    "knip": "6.52.0",
     "oxlint": "1.93.0",
     "oxlint-tsgolint": "7.0.2006"
   },
