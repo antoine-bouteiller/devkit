@@ -24,7 +24,7 @@ export const base = {
     node: true,
   },
   jsPlugins: [{ name: 'devkit', specifier: '@antoine-bouteiller/devkit/plugin' }],
-  plugins: ['typescript', 'unicorn', 'import'],
+  plugins: ['typescript', 'unicorn', 'import', 'node'],
   rules: {
     // Restriction
     complexity: ['error', 15],
@@ -80,8 +80,6 @@ export const base = {
 
 /** Settings shared by Effect projects, layered after `base` and `@effect/tsgo`'s `recommended` preset. */
 export const effect = {
-  // Extended configs union their `plugins`; `effecttsgo` comes from the `recommended` preset.
-  plugins: ['node'],
   rules: {
     'consistent-type-specifier-style': ['error', 'prefer-inline'],
     'custom-error-definition': 'off',
