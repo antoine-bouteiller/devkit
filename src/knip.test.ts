@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, test } from 'node:test'
@@ -11,15 +11,15 @@ import { defineKnipConfig } from './index.ts'
 const originalCwd = process.cwd()
 let scratch = ''
 
-beforeEach(() => {
-  scratch = mkdtempSync(join(tmpdir(), 'devkit-knip-'))
+beforeEach(async () => {
+  scratch = await mkdtemp(join(tmpdir(), 'devkit-knip-'))
   process.chdir(scratch)
-  writeFileSync('package.json', '{}')
+  await writeFile('package.json', '{}')
 })
 
-afterEach(() => {
+afterEach(async () => {
   process.chdir(originalCwd)
-  rmSync(scratch, { force: true, recursive: true })
+  await rm(scratch, { force: true, recursive: true })
 })
 
 const resolveConfig = async (config: KnipConfig, production = false) => {
@@ -33,15 +33,15 @@ await test('Vite+ projects get hook files without an ignored oxlint binary', asy
     includeEntryExports: true,
     tags: ['-lintignore'],
   }
-  writeFileSync('package.json', JSON.stringify({ dependencies: { 'vite-plus': 'latest' } }))
+  await writeFile('package.json', JSON.stringify({ dependencies: { 'vite-plus': 'latest' } }))
   assert.deepEqual(await resolveConfig({}), expected)
-  writeFileSync('package.json', JSON.stringify({ devDependencies: { 'vite-plus': 'latest' } }))
+  await writeFile('package.json', JSON.stringify({ devDependencies: { 'vite-plus': 'latest' } }))
   assert.deepEqual(await resolveConfig({}), expected)
 })
 
 await test('Vite+ defaults use the project in the requested directory', async () => {
-  mkdirSync('app')
-  writeFileSync('app/package.json', JSON.stringify({ dependencies: { 'vite-plus': 'latest' } }))
+  await mkdir('app')
+  await writeFile('app/package.json', JSON.stringify({ dependencies: { 'vite-plus': 'latest' } }))
   const wrapped = defineKnipConfig({})
   const config = await (typeof wrapped === 'function' ? wrapped({ directory: 'app' }) : wrapped)
   assert.deepEqual(config, {
@@ -67,7 +67,7 @@ await test('project arrays extend defaults in order', async () => {
 })
 
 await test('project scalars and objects replace defaults without a deep merge', async () => {
-  writeFileSync('package.json', JSON.stringify({ devDependencies: { 'vite-plus': 'latest' } }))
+  await writeFile('package.json', JSON.stringify({ devDependencies: { 'vite-plus': 'latest' } }))
   const config = await resolveConfig({ husky: { entry: ['hooks.ts'] }, includeEntryExports: false })
   assert.equal(config.includeEntryExports, false)
   assert.deepEqual(config.husky, { entry: ['hooks.ts'] })

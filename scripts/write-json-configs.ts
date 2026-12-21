@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
 
 import { base, fmt, react } from '../src/index.ts'
 
@@ -12,6 +12,8 @@ const configs = {
   react: { extends: ['./base.json'], ...react },
 }
 
-for (const [name, config] of Object.entries(configs)) {
-  writeFileSync(new URL(`../dist/${name}.json`, import.meta.url), `${JSON.stringify(config, null, 2)}\n`)
-}
+await Promise.all(
+  Object.entries(configs).map(async ([name, config]) => {
+    await writeFile(new URL(`../dist/${name}.json`, import.meta.url), `${JSON.stringify(config, null, 2)}\n`)
+  })
+)
